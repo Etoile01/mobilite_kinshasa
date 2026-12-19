@@ -1,0 +1,40 @@
+# Données sources
+data/
+
+# Résultats et bases locales
+results/
+*.parquet
+*.duckdb
+*.db
+
+# SeaweedFS
+seaweedfs_data/
+
+# Secrets et configuration locale
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Fichiers temporaires
+*.bak
+.DS_Store
+Thumbs.db
+minio_data/
+
+# Sauvegardes et fichiers temporaires
+**/.ipynb_checkpoints/
+docker-compose.yml.bak

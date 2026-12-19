@@ -1,0 +1,26 @@
+services:
+  jupyter:
+    image: quay.io/jupyter/pyspark-notebook:latest
+    container_name: mobilite_jupyter
+    ports:
+      - "8888:8888"
+      - "8501:8501"
+    volumes:
+      - ./data:/home/jovyan/work/data
+      - ./notebooks:/home/jovyan/work/notebooks
+      - ./dashboard:/home/jovyan/work/app
+      - ./results:/home/jovyan/work/results
+      - ./scripts:/home/jovyan/work/scripts
+    environment:
+      JUPYTER_ENABLE_LAB: "yes"
+    restart: unless-stopped
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: mobilite_seaweedfs
+    command: server -s3
+    ports:
+      - "8333:8333"
+    volumes:
+      - ./seaweedfs_data:/data
+    restart: unless-stopped
