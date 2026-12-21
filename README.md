@@ -2,95 +2,144 @@
 
 ## 1. Présentation du projet
 
-Ce projet porte sur l'analyse des données de transport public de Kinshasa à partir de données GTFS (*General Transit Feed Specification*).
+Ce projet porte sur l'exploitation et l'analyse des données de transport public de Kinshasa à partir de données GTFS (General Transit Feed Specification).
 
-Il vise à exploiter les données de transport afin de mieux comprendre l'organisation du réseau, les caractéristiques des lignes, les arrêts et les services de transport.
+Il vise à étudier l'organisation du réseau de transport public, les lignes, les arrêts, les trajets et les horaires de circulation.
 
-Une attention particulière est accordée à la comparaison de deux campagnes de données : **GTFS_WET** et **GTFS_DRY**.
+L'étude prend notamment en compte deux campagnes de données : GTFS_WET et GTFS_DRY.
 
-Le projet met en œuvre un pipeline de traitement et d'analyse de données fondé sur une architecture Data Lake.
+Le projet met en œuvre une architecture de traitement et d'analyse organisée autour des couches Bronze, Silver et Gold.
 
 ## 2. Objectifs
 
-- Explorer et comprendre les données GTFS de Kinshasa.
-- Comparer les données des campagnes WET et DRY.
-- Mettre en place un pipeline de traitement distribué.
-- Organiser les données selon les couches Bronze, Silver et Gold.
-- Construire un modèle dimensionnel pour l'analyse.
-- Exploiter les données préparées avec DuckDB.
+- Explorer les données de transport public de Kinshasa.
+- Comparer les campagnes GTFS_WET et GTFS_DRY.
+- Mettre en place un processus d'ingestion et de préparation des données.
+- Organiser les données selon une architecture Data Lake.
+- Construire un modèle analytique dimensionnel.
+- Exploiter les données avec DuckDB et dbt.
+- Orchestrer les traitements avec Kestra.
+- Gérer une ressource d'infrastructure Docker avec Terraform.
 - Présenter les résultats dans un tableau de bord interactif.
 
 ## 3. Architecture technique
 
-Le projet repose sur les technologies suivantes :
-
-| Technologie | Rôle |
+| Technologie | Utilisation |
 |---|---|
-| Docker Compose | Déploiement de l'environnement |
+| Docker et Docker Compose | Conteneurisation et gestion des services |
+| JupyterLab | Environnement de développement |
 | PySpark | Traitement et préparation des données |
-| SeaweedFS | Stockage distribué compatible S3 |
-| Parquet | Stockage analytique |
-| DuckDB | Interrogation et analyse des données |
-| dbt | Transformation et modélisation analytique |
-| Streamlit | Création du tableau de bord |
-| Plotly | Visualisation interactive |
-
-L'architecture développée est une implémentation locale destinée à démontrer les différentes étapes du pipeline de données.
+| SeaweedFS | Stockage compatible avec l'API S3 |
+| Parquet | Format de stockage analytique |
+| DuckDB | Base de données analytique |
+| dbt | Transformation et modélisation |
+| Kestra | Orchestration des traitements |
+| Terraform | Gestion d'une ressource Docker |
+| Streamlit | Tableau de bord |
+| Plotly | Visualisations interactives |
 
 ## 4. Architecture du pipeline
 
-Le traitement suit une organisation en trois couches :
+Le pipeline repose sur trois couches :
 
-### Bronze — Données brutes
+### Bronze – Données brutes
 
-Cette couche conserve les données GTFS issues des campagnes WET et DRY après leur ingestion.
+Cette couche accueille les données GTFS après leur ingestion et conserve les données sources avant leur préparation.
 
-### Silver — Données préparées
+### Silver – Données préparées
 
-Cette couche contient les données nettoyées et préparées pour les traitements analytiques.
+Cette couche contient les données nettoyées, structurées et préparées pour les traitements analytiques.
 
-### Gold — Données analytiques
+### Gold – Données analytiques
 
-Cette couche contient les tables organisées pour faciliter les analyses, notamment les dimensions et les tables de faits.
+Cette couche regroupe les données organisées pour faciliter les analyses et la production d'indicateurs.
 
-## 5. Structure du dépôt
+## 5. Modélisation analytique avec dbt
+
+Le projet dbt est organisé en deux groupes de modèles.
+
+### Staging
+
+- stg_frequencies
+- stg_routes
+- stg_stop_times
+- stg_stops
+- stg_trips
+
+### Marts
+
+- dim_route
+- dim_stop
+- dim_trip
+- fact_frequencies
+- fact_stop_times
+
+Les modèles staging sont configurés comme des vues et les modèles marts comme des tables.
+
+Le fichier schema.yml permet de définir des tests de qualité sur les données.
+
+## 6. Orchestration avec Kestra
+
+Le workflow est défini dans `orchestration/kinshasa_mobility.yml`.
+
+Identifiant : `kinshasa_mobility_analytics`
+
+Il prévoit l'exécution des commandes :
+
+- `dbt run` : exécution des transformations.
+- `dbt test` : vérification des tests définis dans le projet.
+
+Son exécution nécessite une instance Kestra opérationnelle, un accès à Docker et une configuration correcte des volumes et du profil dbt.
+
+## 7. Infrastructure avec Terraform
+
+Le dossier `terraform/` contient :
+
+- `providers.tf` : configuration du fournisseur Docker.
+- `variables.tf` : déclaration des variables.
+- `main.tf` : définition du réseau Docker.
+- `outputs.tf` : définition des sorties.
+
+La configuration permet de créer un réseau Docker nommé `mobilite_kinshasa_network`.
+
+## 8. Structure du dépôt
 
 ```text
 mobilite_kinshasa/
 ├── dashboard/
 │   └── app.py
+├── dbt/
+│   ├── dbt_project.yml
+│   └── models/
+│       ├── staging/
+│       └── marts/
 ├── notebooks/
 │   ├── 01_exploration_donnees_mobilite.ipynb
 │   ├── 02_bronze_ingestion.ipynb
 │   ├── 03_silver_preparation.ipynb
 │   └── 04_dbt_analytics.ipynb
-├── data/
-│   ├── gtfs_wet/
-│   └── gtfs_dry/
-├── data_lake/
-│   ├── bronze/
-│   ├── silver/
-│   └── gold/
-├── dbt/
-│   ├── models/
-│   │   ├── staging/
-│   │   └── marts/
-│   └── tests/
-├── results/
+├── orchestration/
+│   └── kinshasa_mobility.yml
+├── terraform/
+│   ├── main.tf
+│   ├── outputs.tf
+│   ├── providers.tf
+│   └── variables.tf
 ├── docker-compose.yml
 ├── .gitignore
 └── README.md
 ```
 
-Les données sources, les résultats locaux et les fichiers internes de stockage ne sont pas nécessairement versionnés dans Git.
+Les données sources, les résultats locaux et les fichiers internes de stockage ne sont pas versionnés.
 
-## 6. Installation et lancement
+## 9. Installation et lancement
 
 ### Prérequis
 
-- Docker
-- Docker Compose
 - Git
+- Docker Desktop
+- Docker Compose
+- WSL 2 et Ubuntu sous Windows, le cas échéant
 
 ### Récupération du projet
 
@@ -105,35 +154,53 @@ cd mobilite_kinshasa
 docker compose up -d
 ```
 
-### Vérification des conteneurs
+### Vérification
 
 ```bash
 docker compose ps
 ```
 
-### Accès aux interfaces
+### Accès aux services
 
 - JupyterLab : http://localhost:8888
 - Dashboard : http://localhost:8501
-- SeaweedFS S3 : http://localhost:8333
+- API S3 SeaweedFS : http://localhost:8333
 
-## 7. Notebooks
+Le dashboard Streamlit est exécuté dans le conteneur Jupyter.
+
+Pour le démarrer :
+
+```bash
+docker exec -d mobilite_jupyter bash -c "python -m streamlit run /home/jovyan/work/app/app.py --server.address 0.0.0.0 --server.port 8501"
+```
+
+## 10. Notebooks
 
 Les notebooks documentent les principales étapes du projet :
 
-1. `01_exploration_donnees_mobilite.ipynb` : exploration et compréhension des données.
-2. `02_bronze_ingestion.ipynb` : ingestion des données dans la couche Bronze.
-3. `03_silver_preparation.ipynb` : nettoyage et préparation des données.
-4. `04_dbt_analytics.ipynb` : travaux de modélisation et d'analyse analytique.
+1. `01_exploration_donnees_mobilite.ipynb` : exploration des données.
+2. `02_bronze_ingestion.ipynb` : ingestion des données.
+3. `03_silver_preparation.ipynb` : nettoyage et préparation.
+4. `04_dbt_analytics.ipynb` : modélisation et analyse avec dbt.
 
-## 8. Tableau de bord
+## 11. Tableau de bord
 
-Le tableau de bord développé avec Streamlit et Plotly permet de présenter les résultats des analyses de mobilité.
+Le tableau de bord est développé avec Streamlit et Plotly.
 
-Il constitue une interface de visualisation des indicateurs et des informations extraites des données préparées.
+Il permet de présenter les informations et les indicateurs issus de l'analyse des données de mobilité urbaine.
 
-## 9. État du projet
+Il constitue l'interface de visualisation des résultats du projet.
 
-L'architecture locale et les principaux composants du pipeline ont été mis en place.
+## 12. Sécurité et gestion des fichiers
 
-Le projet constitue une démonstration pratique de l'exploitation de données de transport public à travers une architecture moderne de traitement et d'analyse de données.
+Les fichiers de configuration locaux et les données sensibles ne doivent pas être publiés dans le dépôt Git.
+
+Le fichier `.env`, l'état local de Terraform, les données sources, les résultats locaux et les fichiers internes de SeaweedFS sont exclus du versionnement.
+
+Les utilisateurs doivent adapter les configurations nécessaires à leur environnement.
+
+## 13. Conclusion
+
+Ce projet met en œuvre une chaîne de traitement et d'analyse de données de transport public à Kinshasa.
+
+L'association des outils de traitement, de stockage, de transformation, d'orchestration et de visualisation permet de construire une architecture analytique et de faciliter l'exploitation des données de mobilité urbaine.

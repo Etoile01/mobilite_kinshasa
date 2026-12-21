@@ -38,3 +38,9 @@ minio_data/
 # Sauvegardes et fichiers temporaires
 **/.ipynb_checkpoints/
 docker-compose.yml.bak
+
+# Terraform
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.*
+terraform/*.tfplan
