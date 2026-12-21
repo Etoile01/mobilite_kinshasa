@@ -1,0 +1,36 @@
+id: kinshasa_mobility_analytics
+namespace: upc.mobilite
+
+description: Pipeline analytique des données GTFS de Kinshasa - campagnes WET et DRY.
+
+tasks:
+  - id: transformation_dbt
+    type: io.kestra.plugin.docker.cli.Run
+    containerImage: quay.io/jupyter/pyspark-notebook:latest
+    commands:
+      - /bin/bash
+      - -lc
+      - |
+        python -m pip install --quiet dbt-duckdb
+
+        mkdir -p /tmp/dbt-profile
+
+        cat > /tmp/dbt-profile/profiles.yml <<'PROFILE'
+        mobilite_kinshasa:
+          target: dev
+          outputs:
+            dev:
+              type: duckdb
+              path: /workspace/results/mobilite_kinshasa.duckdb
+              schema: analytics
+              threads: 4
+        PROFILE
+
+        cd /workspace/dbt
+
+        dbt debug --profiles-dir /tmp/dbt-profile
+        dbt run --profiles-dir /tmp/dbt-profile
+        dbt test --profiles-dir /tmp/dbt-profile
+    volumes:
+      - /home/victorina/mobilite_kinshasa/dbt:/workspace/dbt
+      - /home/victorina/mobilite_kinshasa/results:/workspace/results
