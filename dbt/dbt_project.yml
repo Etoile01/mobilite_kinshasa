@@ -1,0 +1,13 @@
+name: mobilite_kinshasa
+version: '1.0.0'
+config-version: 2
+profile: mobilite_kinshasa
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  mobilite_kinshasa:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

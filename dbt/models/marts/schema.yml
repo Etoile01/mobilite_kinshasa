@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: dim_stop
+    columns:
+      - name: stop_id
+        tests: [not_null]
+      - name: campagne
+        tests: [not_null]
+
+  - name: dim_route
+    columns:
+      - name: route_id
+        tests: [not_null]
+      - name: campagne
+        tests: [not_null]
+
+  - name: dim_trip
+    columns:
+      - name: trip_id
+        tests: [not_null]
+      - name: campagne
+        tests: [not_null]
+
+  - name: fact_stop_times
+    columns:
+      - name: trip_id
+        tests: [not_null]
+      - name: stop_id
+        tests: [not_null]
+
+  - name: fact_frequencies
+    columns:
+      - name: trip_id
+        tests: [not_null]
