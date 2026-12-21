@@ -13,7 +13,8 @@ st.set_page_config(
     layout="wide"
 )
 
-DB_PATH = "/home/jovyan/work/results/mobilite_kinshasa.duckdb"
+from pathlib import Path
+DB_PATH = str(Path(__file__).parent / "mobilite_kinshasa.duckdb")
 
 st.markdown("""
 <style>
