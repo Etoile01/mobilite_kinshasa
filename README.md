@@ -164,6 +164,7 @@ docker compose ps
 
 - JupyterLab : http://localhost:8888
 - Dashboard : http://localhost:8501
+- Dashboard : https://mobilitekinshasa-wm7zdlhlcjqbyrx4bo8gwx.streamlit.app/
 - API S3 SeaweedFS : http://localhost:8333
 
 Le dashboard Streamlit est exécuté dans le conteneur Jupyter.
